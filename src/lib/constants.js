@@ -1,0 +1,12 @@
+export const SEARCH_RADIUS_KM = [1, 2, 5, 10, 20, 50];
+export const DEFAULT_RADIUS_METERS = 5000;
+export const MAX_RADIUS_METERS = 50000;
+export const SORT_OPTIONS = ['distance', 'rating', 'popularity'];
+export const TRAVEL_MODES = ['driving', 'walking', 'cycling'];
+export const REPORT_REASONS = ['SPAM', 'OFFENSIVE', 'FAKE', 'OFF_TOPIC', 'OTHER'];
+export const USER_ROLES = ['USER', 'MODERATOR', 'ADMIN', 'SUPER_ADMIN'];
+export const STAFF_ROLES = ['MODERATOR', 'ADMIN', 'SUPER_ADMIN'];
+export const ADMIN_ROLES = ['ADMIN', 'SUPER_ADMIN'];
+export const PASSWORD_MIN_LENGTH = 10;
+export const PASSWORD_MAX_LENGTH = 128;
+export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
