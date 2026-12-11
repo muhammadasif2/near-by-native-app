@@ -46,8 +46,8 @@ export default function PlaceScreen({ route }) {
 
       <View style={styles.wrap}>
         <Button primary icon="navigate" title="Show route" onPress={() => setWantRoute(true)} disabled={!position} />
-        {p.phone && <Button icon="call" title="Call" onPress={() => open(`tel:${p.phone.split(';')[0].replace(/[^+\d]/g, '')}`)} />}
-        {p.website && /^https?:\/\//i.test(p.website) && <Button icon="globe" title="Website" onPress={() => open(p.website)} />}
+        {!!p.phone && <Button icon="call" title="Call" onPress={() => open(`tel:${p.phone.split(';')[0].replace(/[^+\d]/g, '')}`)} />}
+        {!!p.website && /^https?:\/\//i.test(p.website) && <Button icon="globe" title="Website" onPress={() => open(p.website)} />}
         <Button
           icon="share-social"
           title="Share"
@@ -78,7 +78,7 @@ export default function PlaceScreen({ route }) {
         <Text style={styles.title}>Opening hours</Text>
         <Text style={styles.text}>{hours.length ? hours.join('\n') : 'Not available'}</Text>
       </View>
-      {p.description && <Text style={styles.text}>{p.description}</Text>}
+      {!!p.description && <Text style={styles.text}>{p.description}</Text>}
       {p.attribution && <Text style={styles.muted}>Place data {p.attribution}</Text>}
     </ScrollView>
   );

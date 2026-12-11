@@ -124,7 +124,26 @@ The public Overpass, Nominatim, OSRM and tile servers have fair-use limits and n
 and are often unavailable. For production host your own or use a paid host, and set the URLs in
 `.env`. Directions use OSRM with either provider.
 
+### Overture Maps (free, kept in our database)
+
+Open places data that fills gaps in the provider's results, for example in new neighbourhoods.
+Download a country once, import it, and repeat every few months to refresh it (a release is
+published monthly). The import replaces that country's rows.
+
+```
+python3 -m venv .local/overture && .local/overture/bin/pip install overturemaps
+.local/overture/bin/python infrastructure/data/download-places.py PK 60.87,23.69,77.84,37.10 .local/places-PK.jsonl
+npm run places:import -- .local/places-PK.jsonl
+```
+
+For another country, change the two-letter code, the box (west,south,east,north) and the file name.
+Run the import against the production database too. The data is licensed under CDLA Permissive 2.0
+and Apache 2.0 depending on the source ([attribution](https://docs.overturemaps.org/attribution/)).
+It can be incomplete or out of date.
+
 ## Production
+
+Step-by-step hosting and Play Store guide (Roman Urdu): [DEPLOY.md](DEPLOY.md).
 
 ```bash
 docker build -t nearbynow .

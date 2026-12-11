@@ -28,7 +28,7 @@ const flag = z
   .enum(['true', 'false'])
   .optional()
   .transform((v) => v === 'true');
-const ref = z.string().regex(/^(local:[0-9a-f-]{36}|osm:(node|way|relation)\/\d{1,15}|google:[A-Za-z0-9_-]{10,300})$/, 'is not a valid place');
+const ref = z.string().regex(/^(local:[0-9a-f-]{36}|osm:(node|way|relation)\/\d{1,15}|google:[A-Za-z0-9_-]{10,300}|overture:[A-Za-z0-9_-]{10,100})$/, 'is not a valid place');
 
 export const auth = {
   register: z.object({ email, password, displayName: text(2, 60) }),

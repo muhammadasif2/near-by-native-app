@@ -9,6 +9,8 @@ const nameKey = (name) =>
     .replace(/[^\p{L}\p{N}]/gu, '');
 
 export function isSamePlace(a, b) {
+  // Distance is the cheap test, and rules out almost every pair.
+  if (distanceMeters(a.coordinates, b.coordinates) > DUPLICATE_RADIUS_METERS) return false;
   const first = nameKey(a.name);
   const second = nameKey(b.name);
   if (!first || !second) return false;
@@ -16,7 +18,7 @@ export function isSamePlace(a, b) {
     first === second ||
     (Math.min(first.length, second.length) >= 5 &&
       (first.includes(second) || second.includes(first)));
-  return similar && distanceMeters(a.coordinates, b.coordinates) <= DUPLICATE_RADIUS_METERS;
+  return similar;
 }
 
 /** Keeps the first of each duplicate, so pass application records first. */

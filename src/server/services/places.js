@@ -10,6 +10,7 @@ import { notFound, HttpError } from '../errors.js';
 import { providerMessage, ProviderError } from '../providers/fetch.js';
 import { placesProvider } from '../providers/index.js';
 import { allCategories } from './categories.js';
+import { findOpenNearby, getOpenPlace, OPEN_SOURCE } from './open-places.js';
 
 const include = {
   location: true,
@@ -158,13 +159,19 @@ export async function searchPlaces(params) {
     warning = providerMessage(error);
   }
 
-  const merged = filterPlaces(dedupePlaces([...local, ...external]), params);
+  // Our own copy of open data fills gaps, and still answers when the map service is down.
+  const open = await applyReferences(await findOpenNearby({ origin, radius, categorySlug, text }));
+
+  const merged = filterPlaces(dedupePlaces([...local, ...external, ...open]), params);
   const sorted = sortPlaces(merged, sort);
   const start = (page - 1) * pageSize;
   return {
     items: sorted.slice(start, start + pageSize),
     warning,
-    attribution: external.length ? placesProvider().attribution : null,
+    attribution:
+      [external.length && placesProvider().attribution, open.length && OPEN_SOURCE.attribution]
+        .filter(Boolean)
+        .join(', ') || null,
     meta: { page, pageSize, total: sorted.length, hasMore: start + pageSize < sorted.length },
   };
 }
@@ -172,6 +179,11 @@ export async function searchPlaces(params) {
 export async function externalDetails(ref) {
   const provider = placesProvider();
   const [source, externalId] = ref.split(':');
+  if (source === OPEN_SOURCE.name) {
+    const place = await getOpenPlace(externalId);
+    if (!place) throw notFound('This place is no longer available.');
+    return { place, provider: OPEN_SOURCE };
+  }
   if (!provider || provider.name !== source) throw notFound('This place is no longer available.');
   const key = `place:${ref}`;
   let place = provider.cacheable ? await cacheGet(key) : null;

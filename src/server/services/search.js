@@ -1,4 +1,4 @@
-import { DEFAULT_RADIUS_METERS } from '../../lib/constants.js';
+import { DEFAULT_RADIUS_METERS, MAX_RADIUS_METERS } from '../../lib/constants.js';
 import { parseSearchQuery } from '../../lib/search-query.js';
 import { cacheGet, cacheSet } from '../cache.js';
 import { db } from '../db.js';
@@ -55,7 +55,7 @@ export async function search({ q, lat, lng, ...filters }, userId) {
     };
   }
 
-  const result = await searchPlaces({
+  const request = {
     ...filters,
     radius: filters.radius ?? DEFAULT_RADIUS_METERS,
     openNow: filters.openNow || parsed.openNow,
@@ -63,7 +63,18 @@ export async function search({ q, lat, lng, ...filters }, userId) {
     categorySlug: parsed.categorySlug,
     text: parsed.text,
     sort,
-  });
+  };
+  let result = await searchPlaces(request);
+  // Someone searching a name wants that place, even when it is beyond the chosen distance.
+  if (parsed.text && !result.meta.total && !result.warning && request.radius < MAX_RADIUS_METERS) {
+    // "Jinnah Hospital" is one name: map services match it whole, not "Jinnah" among hospitals.
+    const whole = parsed.categorySlug && !parsed.location ? { categorySlug: null, text: q.trim() } : {};
+    const wider = await searchPlaces({ ...request, ...whole, radius: MAX_RADIUS_METERS });
+    if (wider.meta.total) {
+      const km = request.radius / 1000;
+      result = { ...wider, warning: `Nothing within ${km} km, so these results are further away.` };
+    }
+  }
 
   if (filters.page === 1) {
     await db().searchHistory.create({

@@ -128,6 +128,13 @@ describe('text search and details', () => {
     expect(await db().searchHistory.count({ where: { query: 'petrol pump near me' } })).toBe(1);
   });
 
+  it('looks further for a name that is not nearby, and says so', async () => {
+    providerReturns([]);
+    const result = await http.call(search, `/api/v1/search?q=${encodeURIComponent('Outside')}&${near}`);
+    expect(result.data.items.map((p) => p.name)).toEqual(['Outside Fuel']);
+    expect(result.data.warning).toMatch(/further away/);
+  });
+
   it('asks for a place when there is no position', async () => {
     const result = await http.call(search, '/api/v1/search?q=hotel');
     expect(result.data.items).toEqual([]);

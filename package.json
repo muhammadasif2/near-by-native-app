@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24.7.0"
+    "node": "24.x"
   },
   "scripts": {
     "predev": "node infrastructure/local/check-node.mjs",
@@ -18,7 +18,9 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:local": "bash infrastructure/local/db.sh"
+    "db:local": "bash infrastructure/local/db.sh",
+    "places:import": "node infrastructure/data/import-places.mjs",
+    "deploy:database": "node infrastructure/deploy/setup-database.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",

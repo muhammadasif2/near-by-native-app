@@ -9,6 +9,8 @@ if (process.env.EAS_BUILD_PROFILE && !apiUrl?.startsWith('https://')) {
 export default {
   name: 'NearbyNow',
   slug: 'nearbynow',
+  // A phone app only: the website in the parent folder is the web version.
+  platforms: ['android', 'ios'],
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -21,7 +23,7 @@ export default {
     // Permanent once published to Google Play. Change it before the first upload if you want another.
     package: 'com.nearbynow.app',
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: '#0b63e5',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -29,6 +31,7 @@ export default {
     blockedPermissions: ['android.permission.ACCESS_BACKGROUND_LOCATION'],
   },
   plugins: [
+    ['expo-splash-screen', { backgroundColor: '#ffffff', image: './assets/splash-icon.png', imageWidth: 180 }],
     'expo-secure-store',
     ['expo-location', { locationWhenInUsePermission: 'NearbyNow uses your location to find places and help near you.' }],
     ...(mapsKey ? [['react-native-maps', { androidGoogleMapsApiKey: mapsKey }]] : []),

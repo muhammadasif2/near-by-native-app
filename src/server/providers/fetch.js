@@ -48,6 +48,6 @@ export async function providerJson(url, { timeoutMs, ...init } = {}) {
 
 export const providerMessage = (error) =>
   ({
-    timeout: 'The map data service took too long, so only NearbyNow listings are shown.',
-    quota: 'The map data service is busy right now, so only NearbyNow listings are shown.',
-  })[error?.kind] ?? 'The map data service is unavailable, so only NearbyNow listings are shown.';
+    timeout: 'The map data service took too long, so some places may be missing.',
+    quota: 'The map data service is busy right now, so some places may be missing.',
+  })[error?.kind] ?? 'The map data service is unavailable, so some places may be missing.';

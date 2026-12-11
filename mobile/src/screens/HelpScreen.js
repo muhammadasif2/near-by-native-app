@@ -21,9 +21,9 @@ function Helper({ helper: h, need, position, onPlace, supportEmail }) {
           .filter(Boolean)
           .join(' · ')}
       </Text>
-      {h.rate && <Text style={styles.text}>Approximate rate: {h.rate}</Text>}
+      {!!h.rate && <Text style={styles.text}>Approximate rate: {h.rate}</Text>}
       <View style={styles.wrap}>
-        {h.whatsapp && (
+        {!!h.whatsapp && (
           <>
             <Button primary icon="logo-whatsapp" title="Call on WhatsApp" onPress={() => open(whatsappChat(h.whatsapp))} />
             <Button
@@ -33,11 +33,11 @@ function Helper({ helper: h, need, position, onPlace, supportEmail }) {
             />
           </>
         )}
-        {h.phone && <Button icon="call" title="Phone call" onPress={() => open(`tel:${h.phone.replace(/[^\d+]/g, '')}`)} />}
+        {!!h.phone && <Button icon="call" title="Phone call" onPress={() => open(`tel:${h.phone.replace(/[^\d+]/g, '')}`)} />}
         <Button icon="navigate" title="Details & route" onPress={onPlace} />
       </View>
-      {h.whatsapp && <Text style={styles.muted}>WhatsApp opens the chat: tap the phone icon there to call.</Text>}
-      {supportEmail && (
+      {!!h.whatsapp && <Text style={styles.muted}>WhatsApp opens the chat: tap the phone icon there to call.</Text>}
+      {!!supportEmail && (
         <Text
           style={styles.muted}
           accessibilityRole="link"

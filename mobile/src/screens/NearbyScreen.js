@@ -1,16 +1,18 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
-import { DEFAULT_RADIUS_METERS, SEARCH_RADIUS_KM } from '../../../src/lib/constants';
+import { FlatList, Pressable, Text, View } from 'react-native';
+import { SEARCH_RADIUS_KM } from '../../../src/lib/constants';
 import Map from '../components/Map';
 import { Button, Chip, Chips, Loading, LocationNotice, Notice, PlaceRow, styles } from '../components/ui';
 import { useApi } from '../hooks';
 import { useLocation } from '../location';
+import { usePreferences } from '../preferences';
+import { colors } from '../theme';
 
 export default function NearbyScreen({ navigation }) {
   const { position, locate } = useLocation();
   const [category, setCategory] = useState('restaurants');
-  const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS_METERS / 1000);
-  const [showMap, setShowMap] = useState(false);
+  const { radiusKm, showMap, save } = usePreferences();
   const [pageSize, setPageSize] = useState(20);
   const categories = useApi('/categories');
   const places = useApi(position && '/places/nearby', {
@@ -25,22 +27,40 @@ export default function NearbyScreen({ navigation }) {
   const openPlace = (place) => navigation.navigate('Place', { placeRef: place.ref });
   const items = places.data?.items ?? [];
   const widerKm = SEARCH_RADIUS_KM.find((km) => km > radiusKm);
-  const choose = (setter) => (value) => {
-    setter(value);
+  const chooseCategory = (slug) => {
+    setCategory(slug);
+    setPageSize(20);
+  };
+  const chooseRadius = (km) => {
+    save({ radiusKm: km });
     setPageSize(20);
   };
 
   return (
     <View style={styles.screen}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => navigation.navigate('Help')}
+        style={({ pressed }) => [styles.sos, pressed && styles.faded]}
+      >
+        <View style={styles.sosIcon}>
+          <Ionicons name="warning" size={22} color={colors.urgent} />
+        </View>
+        <View style={styles.grow}>
+          <Text style={styles.sosTitle}>Stuck on the road?</Text>
+          <Text style={styles.sosText}>Puncture, breakdown, battery or fuel help</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color="#fff" />
+      </Pressable>
       <Chips>
         {categories.data?.map((c) => (
-          <Chip key={c.slug} title={c.name} selected={c.slug === category} onPress={() => choose(setCategory)(c.slug)} />
+          <Chip key={c.slug} title={c.name} selected={c.slug === category} onPress={() => chooseCategory(c.slug)} />
         ))}
       </Chips>
       <Chips>
-        <Chip title={showMap ? 'Hide map' : 'Show map'} onPress={() => setShowMap(!showMap)} />
+        <Chip title={showMap ? 'Hide map' : 'Show map'} onPress={() => save({ showMap: !showMap })} />
         {SEARCH_RADIUS_KM.map((km) => (
-          <Chip key={km} title={`${km} km`} selected={km === radiusKm} onPress={() => choose(setRadiusKm)(km)} />
+          <Chip key={km} title={`${km} km`} selected={km === radiusKm} onPress={() => chooseRadius(km)} />
         ))}
       </Chips>
       {showMap && position && (
@@ -72,7 +92,7 @@ export default function NearbyScreen({ navigation }) {
             <View style={styles.content}>
               <Text style={styles.text}>Nothing of this kind within {radiusKm} km.</Text>
               <Text style={styles.muted}>Some places near you may not be on the map data yet.</Text>
-              {widerKm && <Button title={`Search within ${widerKm} km`} onPress={() => choose(setRadiusKm)(widerKm)} />}
+              {widerKm && <Button title={`Search within ${widerKm} km`} onPress={() => chooseRadius(widerKm)} />}
             </View>
           ) : null
         }
